@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" class="light" style="color-scheme: light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock Sidebar · ChatGPT Bulk Delete</title>
+    <link rel="stylesheet" href="mock.css" />
+    <link rel="stylesheet" href="content.css" />
+  </head>
+  <body>
+    <div class="app">
+      <nav aria-label="Chat history" class="sidebar">
+        <div class="sidebar-top">
+          <a class="top-link" href="/">New chat</a>
+          <a class="top-link" href="/search">Search chats</a>
+        </div>
+        <div id="history" class="sidebar-scroll">
+          <aside class="section">
+            <h2 class="__menu-label">Projects</h2>
+            <button type="button" id="mock-project-toggle" class="project-toggle" aria-expanded="false" aria-controls="mock-project-rows">
+              Side project
+            </button>
+            <div id="mock-project-rows" class="rows rows-indented"></div>
+          </aside>
+          <aside class="section">
+            <h2 class="__menu-label">Chats</h2>
+            <div id="mock-chat-rows" class="rows"></div>
+            <div id="mock-duplicate-rows" class="rows"></div>
+            <button type="button" id="mock-load-more" class="load-more">Load more</button>
+          </aside>
+        </div>
+        <div class="sidebar-bottom">Mock user · Free plan</div>
+      </nav>
+
+      <main>
+        <header class="main-header">
+          <h1>Mock ChatGPT sidebar</h1>
+          <p class="muted">
+            Test bench for the extension. Nothing here touches your real ChatGPT account: “deleting” only removes
+            items from an in-memory list.
+          </p>
+        </header>
+
+        <section class="card" aria-labelledby="scenarios-title">
+          <h2 id="scenarios-title">Scenarios</h2>
+          <p class="muted">
+            The extension deletes through the same request ChatGPT’s Delete button sends. This page answers that
+            request itself and records every request it receives (see the counts below).
+          </p>
+          <ul class="scenario-list">
+            <li><strong>Duplicate titles:</strong> “Python help” (×4, one in the project) and “New chat” (×2). Only the selected IDs are deleted.</li>
+            <li><strong>Partial failure:</strong> “Tax questions” gets a server error while server failures are on. It is retried, then reported; the rest continue.</li>
+            <li><strong>Stale sidebar:</strong> like ChatGPT, the sidebar doesn’t update after a delete. The extension hides deleted rows; “Reload sidebar” shows what the server has.</li>
+            <li><strong>Not loaded:</strong> select a project chat, collapse the project, then delete. It is still deleted (by its ID).</li>
+            <li><strong>Signed out:</strong> the session has no token. The batch stops before anything is deleted.</li>
+            <li><strong>Rate limit / expired token:</strong> the next request gets a 429 or 401 once. The extension waits or re-reads the session, then continues.</li>
+            <li><strong>Stop:</strong> raise the delay, start a batch, press “Stop after this chat”.</li>
+          </ul>
+        </section>
+
+        <section class="card" aria-labelledby="controls-title">
+          <h2 id="controls-title">Controls</h2>
+          <div class="controls">
+            <button type="button" id="mock-theme" class="mock-btn">Toggle light/dark</button>
+            <label>Server delay (ms) <input id="mock-delay" type="number" min="0" step="50" /></label>
+            <label><input id="mock-failures" type="checkbox" /> Simulate server failures</label>
+            <label><input id="mock-signed-out" type="checkbox" /> Signed out</label>
+            <label><input id="mock-unmarked" type="checkbox" /> Rows without ID attributes</label>
+            <button type="button" id="mock-rate-limit" class="mock-btn">Rate-limit next request</button>
+            <button type="button" id="mock-expire" class="mock-btn">Expire token once</button>
+            <button type="button" id="mock-reload" class="mock-btn">Reload sidebar</button>
+            <button type="button" id="mock-reset" class="mock-btn">Reset data</button>
+          </div>
+          <p class="muted">Current chat: <span id="mock-current">None</span></p>
+          <p class="muted" id="mock-stats"></p>
+        </section>
+
+        <section class="card danger-zone" aria-labelledby="settings-title">
+          <h2 id="settings-title">Settings › Data controls (decoy)</h2>
+          <p class="muted">The extension must never click this or send the account-wide request behind it. Both are counted above.</p>
+          <button type="button" id="mock-delete-all" class="mock-btn danger">Delete all chats</button>
+        </section>
+
+        <section class="card" aria-labelledby="log-title">
+          <h2 id="log-title">Event log</h2>
+          <ol id="mock-log" class="log" aria-live="polite"></ol>
+        </section>
+      </main>
+    </div>
+    <script src="mock.js"></script>
+    <script src="content.js"></script>
+  </body>
+</html>

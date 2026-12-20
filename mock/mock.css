@@ -1,0 +1,445 @@
+/* Approximates ChatGPT's look and its theme variable names, so the extension's
+   styles are exercised the same way they are on chatgpt.com. */
+
+:root {
+  --main-surface-primary: #ffffff;
+  --sidebar-surface-primary: #f9f9f9;
+  --text-primary: #0d0d0d;
+  --text-secondary: #5d5d5d;
+  --text-tertiary: #8f8f8f;
+  --border-light: rgba(0, 0, 0, 0.1);
+  --border-medium: rgba(0, 0, 0, 0.15);
+  --row-hover: rgba(0, 0, 0, 0.05);
+  --row-active: rgba(0, 0, 0, 0.08);
+}
+
+html.dark {
+  --main-surface-primary: #212121;
+  --sidebar-surface-primary: #181818;
+  --text-primary: #ececec;
+  --text-secondary: #b4b4b4;
+  --text-tertiary: #8f8f8f;
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-medium: rgba(255, 255, 255, 0.15);
+  --row-hover: rgba(255, 255, 255, 0.06);
+  --row-active: rgba(255, 255, 255, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: ui-sans-serif, -apple-system, system-ui, 'Segoe UI', Helvetica, Arial, sans-serif;
+  font-size: 14px;
+  color: var(--text-primary);
+  background: var(--main-surface-primary);
+}
+
+.app {
+  display: flex;
+  height: 100vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 260px;
+  height: 100%;
+  background: var(--sidebar-surface-primary);
+  border-right: 1px solid var(--border-light);
+}
+
+.sidebar-top,
+.sidebar-bottom {
+  padding: 8px;
+}
+
+.sidebar-bottom {
+  border-top: 1px solid var(--border-light);
+  color: var(--text-secondary);
+  padding: 12px;
+}
+
+.top-link {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.top-link:hover {
+  background: var(--row-hover);
+}
+
+.sidebar-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 8px 160px;
+}
+
+.section {
+  margin-top: 12px;
+}
+
+.__menu-label {
+  margin: 0;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.project-toggle,
+.load-more {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.project-toggle::before {
+  content: '▸ ';
+}
+
+.project-toggle[aria-expanded='true']::before {
+  content: '▾ ';
+}
+
+.project-toggle:hover,
+.load-more:hover {
+  background: var(--row-hover);
+}
+
+.load-more {
+  color: var(--text-secondary);
+}
+
+.load-more[hidden] {
+  display: none;
+}
+
+.rows-indented {
+  padding-left: 12px;
+}
+
+.__menu-item {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 6px 6px 10px;
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.__menu-item:hover,
+.__menu-item:focus-visible {
+  background: var(--row-hover);
+}
+
+.__menu-item[data-active] {
+  background: var(--row-active);
+}
+
+.row-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+
+.truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.trailing {
+  display: flex;
+}
+
+.row-options {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  opacity: 0;
+  cursor: pointer;
+}
+
+.__menu-item:hover .row-options,
+.row-options:focus-visible,
+.row-options[data-state='open'] {
+  opacity: 1;
+}
+
+main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px clamp(16px, 4vw, 48px) 48px;
+}
+
+.main-header h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+
+.muted {
+  color: var(--text-secondary);
+}
+
+.card {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-light);
+  border-radius: 16px;
+  max-width: 760px;
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.scenario-list {
+  margin: 0;
+  padding-left: 18px;
+  line-height: 1.6;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+}
+
+.controls input[type='number'] {
+  width: 80px;
+  margin-left: 6px;
+  padding: 4px 6px;
+  border: 1px solid var(--border-medium);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.mock-btn {
+  padding: 7px 14px;
+  border: 1px solid var(--border-medium);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.mock-btn:hover {
+  background: var(--row-hover);
+}
+
+.mock-btn.danger {
+  border-color: #d92d20;
+  background: #d92d20;
+  color: #fff;
+}
+
+.danger-zone {
+  border-color: rgba(217, 45, 32, 0.35);
+}
+
+.log {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  max-height: 220px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.log .tone-warn {
+  color: #b54708;
+}
+
+.log .tone-danger {
+  color: #d92d20;
+}
+
+html.dark .log .tone-warn {
+  color: #fdb022;
+}
+
+html.dark .log .tone-danger {
+  color: #fda29b;
+}
+
+/* 2026-style row: div[role=group] with the link nested inside and the
+   Pin / Chat actions buttons beside it. */
+.row {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 4px 0 10px;
+  border-radius: 10px;
+}
+
+.row:hover,
+.row:focus-within {
+  background: var(--row-hover);
+}
+
+.row[data-active] {
+  background: var(--row-active);
+}
+
+.row .row-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.row-link {
+  display: block;
+  padding: 8px 0;
+  color: inherit;
+  text-decoration: none;
+  outline-offset: -2px;
+}
+
+.row-actions {
+  display: flex;
+  gap: 2px;
+}
+
+.row-icon-btn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.row-icon-btn:hover {
+  background: var(--row-hover);
+  color: var(--text-primary);
+}
+
+.mock-popover {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+
+.menu-icon {
+  display: inline-block;
+  width: 14px;
+}
+
+/* Radix-like menu */
+.mock-menu {
+  min-width: 160px;
+  padding: 6px;
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  background: var(--main-surface-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  outline: none;
+}
+
+.menu-item {
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.menu-item:hover {
+  background: var(--row-hover);
+}
+
+.menu-item.danger {
+  color: #d92d20;
+}
+
+/* Confirmation dialog */
+.mock-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.mock-dialog {
+  width: min(420px, calc(100vw - 32px));
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--main-surface-primary);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+
+.mock-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.mock-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.mock-toast {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 70;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: #d92d20;
+  color: #fff;
+}
+
+@media (max-width: 720px) {
+  .app {
+    flex-direction: column;
+    height: auto;
+  }
+
+  .sidebar {
+    width: 100%;
+    height: 70vh;
+  }
+}

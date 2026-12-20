@@ -1,0 +1,596 @@
+/* ChatGPT Bulk Delete: all selectors are prefixed (cgbd) to avoid clashing
+   with ChatGPT. Colours follow ChatGPT's own theme variables when present. */
+
+:root {
+  --cgbd-surface: var(--main-surface-primary, #ffffff);
+  --cgbd-fg: var(--text-primary, #0d0d0d);
+  --cgbd-muted: var(--text-secondary, #5d5d5d);
+  --cgbd-border: var(--border-medium, rgba(0, 0, 0, 0.15));
+  --cgbd-border-strong: rgba(0, 0, 0, 0.45);
+  --cgbd-hover: rgba(0, 0, 0, 0.05);
+  --cgbd-selected-bg: rgba(0, 0, 0, 0.07);
+  --cgbd-danger-bg: #d92d20;
+  --cgbd-danger-bg-hover: #b42318;
+  --cgbd-danger-text: #b42318;
+  --cgbd-on-danger: #ffffff;
+  --cgbd-alert-bg: #fef3f2;
+  --cgbd-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), 0 1px 3px rgba(0, 0, 0, 0.08);
+  --cgbd-backdrop: rgba(0, 0, 0, 0.4);
+}
+
+html.dark,
+html[data-theme='dark'] {
+  --cgbd-surface: var(--main-surface-primary, #2f2f2f);
+  --cgbd-fg: var(--text-primary, #ececec);
+  --cgbd-muted: var(--text-secondary, #b4b4b4);
+  --cgbd-border: var(--border-medium, rgba(255, 255, 255, 0.15));
+  --cgbd-border-strong: rgba(255, 255, 255, 0.5);
+  --cgbd-hover: rgba(255, 255, 255, 0.07);
+  --cgbd-selected-bg: rgba(255, 255, 255, 0.1);
+  --cgbd-danger-text: #fda29b;
+  --cgbd-alert-bg: rgba(240, 68, 56, 0.14);
+  --cgbd-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --cgbd-backdrop: rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not(.light):not(.dark):not([data-theme]) {
+    --cgbd-surface: var(--main-surface-primary, #2f2f2f);
+    --cgbd-fg: var(--text-primary, #ececec);
+    --cgbd-muted: var(--text-secondary, #b4b4b4);
+    --cgbd-border: var(--border-medium, rgba(255, 255, 255, 0.15));
+    --cgbd-border-strong: rgba(255, 255, 255, 0.5);
+    --cgbd-hover: rgba(255, 255, 255, 0.07);
+    --cgbd-selected-bg: rgba(255, 255, 255, 0.1);
+    --cgbd-danger-text: #fda29b;
+    --cgbd-alert-bg: rgba(240, 68, 56, 0.14);
+    --cgbd-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    --cgbd-backdrop: rgba(0, 0, 0, 0.6);
+  }
+}
+
+/* ---------- Shared controls ---------- */
+
+.cgbd-entry,
+.cgbd-bar,
+.cgbd-dialog {
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--cgbd-fg);
+  box-sizing: border-box;
+}
+
+.cgbd-entry *,
+.cgbd-bar *,
+.cgbd-dialog * {
+  box-sizing: border-box;
+}
+
+.cgbd-btn,
+.cgbd-link-btn,
+.cgbd-icon-btn,
+.cgbd-entry-btn {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  margin: 0;
+}
+
+:is(.cgbd-dialog, .cgbd-bar) .cgbd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--cgbd-border);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+:is(.cgbd-dialog, .cgbd-bar) .cgbd-btn:hover:not(:disabled) {
+  background: var(--cgbd-hover);
+}
+
+:is(.cgbd-dialog, .cgbd-bar) .cgbd-btn.cgbd-btn-danger {
+  background: var(--cgbd-danger-bg);
+  border-color: var(--cgbd-danger-bg);
+  color: var(--cgbd-on-danger);
+}
+
+:is(.cgbd-dialog, .cgbd-bar) .cgbd-btn.cgbd-btn-danger:hover:not(:disabled) {
+  background: var(--cgbd-danger-bg-hover);
+  border-color: var(--cgbd-danger-bg-hover);
+}
+
+/* The review dialog's Delete button is never hidden or faded out: it stays
+   solid red with white text, and only the cursor and a thin outline change
+   until the acknowledgement box is ticked. !important beats page styles. */
+.cgbd-review .cgbd-btn.cgbd-confirm {
+  display: inline-flex !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: var(--cgbd-danger-bg) !important;
+  border: 1px solid var(--cgbd-danger-bg) !important;
+  color: var(--cgbd-on-danger) !important;
+}
+
+.cgbd-review .cgbd-btn.cgbd-confirm[aria-disabled='true'] {
+  cursor: not-allowed;
+  background: color-mix(in srgb, var(--cgbd-danger-bg) 62%, var(--cgbd-surface)) !important;
+  border-color: color-mix(in srgb, var(--cgbd-danger-bg) 62%, var(--cgbd-surface)) !important;
+}
+
+.cgbd-ack-attention {
+  border-radius: 8px;
+  outline: 2px solid var(--cgbd-danger-bg);
+  outline-offset: 3px;
+  animation: cgbd-nudge 0.3s ease-in-out 2;
+}
+
+@keyframes cgbd-nudge {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cgbd-ack-attention { animation: none; }
+}
+
+/* Other disabled buttons stay clearly visible (neutral outline, readable text) so
+   it's obvious the button exists and is waiting for the checkbox. */
+:is(.cgbd-dialog, .cgbd-bar) .cgbd-btn:disabled,
+:is(.cgbd-dialog, .cgbd-bar) .cgbd-btn.cgbd-btn-danger:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  visibility: visible;
+  background: transparent;
+  border: 1px dashed var(--cgbd-border-strong);
+  color: var(--cgbd-muted);
+}
+
+.cgbd-link-btn {
+  padding: 2px 4px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  font-size: 13px;
+  color: var(--cgbd-muted);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cgbd-link-btn:hover {
+  color: var(--cgbd-fg);
+}
+
+.cgbd-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--cgbd-muted);
+}
+
+.cgbd-icon-btn:hover {
+  background: var(--cgbd-hover);
+  color: var(--cgbd-fg);
+}
+
+.cgbd-btn:focus-visible,
+.cgbd-link-btn:focus-visible,
+.cgbd-icon-btn:focus-visible,
+.cgbd-entry-btn:focus-visible,
+.cgbd-checkbox:focus-visible,
+.cgbd-dialog-title:focus-visible {
+  outline: 2px solid var(--cgbd-fg);
+  outline-offset: 2px;
+}
+
+/* ---------- Entry button in the sidebar ---------- */
+
+.cgbd-entry {
+  padding: 4px 6px 6px;
+}
+
+.cgbd-entry-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px dashed var(--cgbd-border);
+  border-radius: 10px;
+  background: transparent;
+  font-size: 14px;
+  text-align: left;
+}
+
+.cgbd-entry-btn:hover:not(:disabled) {
+  background: var(--cgbd-hover);
+}
+
+.cgbd-entry-btn[aria-pressed='true'] {
+  border-style: solid;
+  background: var(--cgbd-selected-bg);
+}
+
+.cgbd-entry-btn:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+/* ---------- Rows in selection mode ---------- */
+
+html[data-cgbd-selecting] a[data-cgbd-row] {
+  cursor: pointer;
+}
+
+html[data-cgbd-selecting] a[data-cgbd-row] button,
+html[data-cgbd-selecting] [data-cgbd-row-host] button {
+  /* ChatGPT's per-row buttons ("…", Pin): hidden so a click always toggles selection. */
+  visibility: hidden !important;
+}
+
+html[data-cgbd-selecting] [data-cgbd-row-host] {
+  cursor: pointer;
+  /* The 2026 row ignores clicks outside its link; let the whole row toggle. */
+  pointer-events: auto !important;
+}
+
+html[data-cgbd-selecting] a[data-cgbd-row][aria-checked='true'],
+html[data-cgbd-selecting] [data-cgbd-row-host='checked'] {
+  background-color: var(--cgbd-selected-bg) !important;
+}
+
+html[data-cgbd-selecting] [data-cgbd-row-host='checked'] a[data-cgbd-row] {
+  background-color: transparent !important;
+}
+
+html[data-cgbd-selecting] a[data-cgbd-row] {
+  display: flex;
+  align-items: center;
+}
+
+html[data-cgbd-selecting] a[data-cgbd-row] > :not([data-cgbd-box]) {
+  min-width: 0;
+}
+
+html[data-cgbd-selecting] a[data-cgbd-row]:focus-visible {
+  outline: 2px solid var(--cgbd-fg) !important;
+  outline-offset: -2px;
+}
+
+[data-cgbd-box] {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border: 1.5px solid var(--cgbd-border-strong);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--cgbd-surface);
+}
+
+[data-cgbd-box] svg {
+  visibility: hidden;
+  stroke-width: 3;
+}
+
+a[aria-checked='true'] > [data-cgbd-box] {
+  border-color: var(--cgbd-fg);
+  background: var(--cgbd-fg);
+}
+
+a[aria-checked='true'] > [data-cgbd-box] svg {
+  visibility: visible;
+}
+
+/* ---------- Floating action bar ---------- */
+
+.cgbd-bar {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2147483000;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px 12px;
+  border: 1px solid var(--cgbd-border);
+  border-radius: 16px;
+  background: var(--cgbd-surface);
+  box-shadow: var(--cgbd-shadow);
+  pointer-events: auto;
+}
+
+.cgbd-bar[hidden] {
+  display: none;
+}
+
+.cgbd-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cgbd-count {
+  font-weight: 600;
+}
+
+.cgbd-bar-links {
+  margin-left: -4px;
+  gap: 8px;
+}
+
+.cgbd-bar-actions .cgbd-btn {
+  flex: 1 1 auto;
+  padding-inline: 10px;
+}
+
+.cgbd-bar-actions .cgbd-delete {
+  flex-grow: 2;
+}
+
+/* ---------- Dialogs ---------- */
+
+.cgbd-dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: min(640px, calc(100vh - 48px));
+  padding: 20px;
+  border: 1px solid var(--cgbd-border);
+  border-radius: 16px;
+  background: var(--cgbd-surface);
+  box-shadow: var(--cgbd-shadow);
+  overflow: auto;
+  pointer-events: auto;
+}
+
+.cgbd-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Review dialog: the list scrolls, the checkbox and buttons stay in view. */
+.cgbd-review[open] {
+  overflow: hidden;
+}
+
+.cgbd-review .cgbd-list {
+  flex: 1 1 auto;
+  min-height: 64px;
+  max-height: none;
+}
+
+.cgbd-review .cgbd-ack,
+.cgbd-review .cgbd-option,
+.cgbd-review .cgbd-actions {
+  flex: none;
+}
+
+.cgbd-dialog::backdrop {
+  background: var(--cgbd-backdrop);
+}
+
+.cgbd-dialog-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.cgbd-dialog-desc,
+.cgbd-hint,
+.cgbd-summary,
+.cgbd-status {
+  margin: 0;
+}
+
+.cgbd-dialog-desc,
+.cgbd-hint {
+  color: var(--cgbd-muted);
+  font-size: 13px;
+}
+
+.cgbd-list {
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--cgbd-border);
+  border-radius: 12px;
+  max-height: 280px;
+  overflow: auto;
+}
+
+.cgbd-list[hidden] {
+  display: none;
+}
+
+.cgbd-list-compact {
+  max-height: 180px;
+}
+
+.cgbd-list-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 4px 6px 10px;
+  border-radius: 8px;
+}
+
+.cgbd-list-item + .cgbd-list-item {
+  border-top: 1px solid var(--cgbd-border);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.cgbd-list-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.cgbd-list-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cgbd-list-meta {
+  color: var(--cgbd-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.cgbd-reason {
+  color: var(--cgbd-danger-text);
+  font-size: 12px;
+}
+
+.cgbd-empty {
+  margin: 0;
+  padding: 16px;
+  border: 1px dashed var(--cgbd-border);
+  border-radius: 12px;
+  color: var(--cgbd-muted);
+  text-align: center;
+}
+
+.cgbd-empty[hidden] {
+  display: none;
+}
+
+/* Chats deleted in this tab: ChatGPT's own list only drops them after a reload. */
+[data-cgbd-deleted] {
+  display: none !important;
+}
+
+.cgbd-review .cgbd-files-label {
+  color: var(--cgbd-muted);
+}
+
+.cgbd-ack,
+.cgbd-option {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+/* Drawn by us, with !important, because ChatGPT's own styles hide native
+   checkboxes (they rendered as text with no box). */
+.cgbd-dialog input.cgbd-checkbox {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  display: inline-block !important;
+  position: static !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  clip: auto !important;
+  clip-path: none !important;
+  transform: none !important;
+  flex: none !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 2px solid var(--cgbd-fg) !important;
+  border-radius: 5px !important;
+  background: transparent no-repeat center / 14px 14px !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.cgbd-dialog input.cgbd-checkbox:checked {
+  border-color: var(--cgbd-danger-bg) !important;
+  background-color: var(--cgbd-danger-bg) !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+.cgbd-dialog input.cgbd-checkbox:disabled {
+  opacity: 0.4 !important;
+  cursor: not-allowed;
+}
+
+.cgbd-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+/* Progress / report panel: non-modal, bottom right. */
+.cgbd-panel {
+  position: fixed;
+  inset: auto 16px 16px auto;
+  margin: 0;
+  z-index: 2147483001;
+  width: min(420px, calc(100vw - 32px));
+  max-height: min(70vh, 600px);
+}
+
+.cgbd-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cgbd-progress {
+  width: 100%;
+  height: 8px;
+  appearance: none;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--cgbd-hover);
+  accent-color: var(--cgbd-fg);
+}
+
+.cgbd-progress::-webkit-progress-bar {
+  background: var(--cgbd-selected-bg);
+  border-radius: 999px;
+}
+
+.cgbd-progress::-webkit-progress-value {
+  background: var(--cgbd-fg);
+  border-radius: 999px;
+  transition: width 0.2s ease;
+}
+
+.cgbd-alert {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--cgbd-alert-bg);
+  color: var(--cgbd-danger-text);
+  font-size: 13px;
+}
+
+.cgbd-section h3 {
+  margin: 4px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--cgbd-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cgbd-progress::-webkit-progress-value {
+    transition: none;
+  }
+}
