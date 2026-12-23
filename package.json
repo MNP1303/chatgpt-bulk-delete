@@ -2,6 +2,7 @@
   "name": "chatgpt-bulk-delete",
   "version": "2.0.0",
   "description": "Chrome extension: select several ChatGPT chats in the sidebar, review them, and delete them in one batch.",
+  "license": "GPL-3.0-only",
   "private": true,
   "type": "module",
   "scripts": {

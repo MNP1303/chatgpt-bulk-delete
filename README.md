@@ -4,6 +4,8 @@ A Chrome extension (Manifest V3, TypeScript) for chatgpt.com. Tick several chats
 
 Each chat is deleted with **the same request ChatGPT's own Delete button sends**, from your signed-in tab. The extension asks for no permissions, stores nothing, and never uses ChatGPT's account-wide "Delete all chats".
 
+> **Unofficial.** This project is not affiliated with or endorsed by OpenAI. It relies on undocumented ChatGPT endpoints, and deletion is permanent. So far it has been tested against the included mock, so try it on one throwaway chat first.
+
 ## How it works
 
 1. **Select chats.** A **Select chats** button appears above your chat list in the sidebar. Click it to turn on selection mode.
@@ -140,3 +142,7 @@ tests/e2e/               puppeteer-core tests against the mock
 scripts/build.mjs        esbuild bundle, manifest version, generated icons
 scripts/serve-mock.mjs   localhost static server for the mock
 ```
+
+## License
+
+Copyright (C) 2026 MNP1303. Licensed under the [GNU General Public License v3.0](LICENSE) only. You may use, change and share it, but if you distribute a modified version, you must release its source under the same license. It comes with no warranty.
