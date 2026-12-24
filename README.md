@@ -4,7 +4,18 @@ A Chrome extension (Manifest V3, TypeScript) for chatgpt.com. Tick several chats
 
 Each chat is deleted with **the same request ChatGPT's own Delete button sends**, from your signed-in tab. The extension asks for no permissions, stores nothing, and never uses ChatGPT's account-wide "Delete all chats".
 
-> **Unofficial.** This project is not affiliated with or endorsed by OpenAI. It relies on undocumented ChatGPT endpoints, and deletion is permanent. So far it has been tested against the included mock, so try it on one throwaway chat first.
+> **Unofficial.** This project is not affiliated with or endorsed by OpenAI. It relies on undocumented ChatGPT endpoints, and deletion is permanent. Try it on one throwaway chat first.
+
+![Reviewing two selected chats before deleting them, shown on the included mock sidebar](docs/screenshot.png)
+
+## Install
+
+1. Download `chatgpt-bulk-delete-v<version>.zip` from the [latest release](https://github.com/MNP1303/chatgpt-bulk-delete/releases/latest) and unzip it somewhere you'll keep it.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and choose the unzipped folder.
+4. Open or reload https://chatgpt.com. **Select chats** appears in the sidebar above your chat list.
+
+Chrome doesn't update extensions installed this way. To update, download the new release, replace the folder's contents, and click the reload icon on the extension's card.
 
 ## How it works
 
@@ -53,7 +64,7 @@ npm run build
 
 This writes the unpacked extension to **`dist/extension/`** and the mock test bench to `dist/mock/`.
 
-## Load it in Chrome (unpacked)
+## Load your own build in Chrome
 
 1. Open `chrome://extensions`.
 2. Turn on **Developer mode** (top right).
